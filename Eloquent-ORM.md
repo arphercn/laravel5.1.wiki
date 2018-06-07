@@ -52,3 +52,5 @@ Comment的数据都保存在comments表中，含有item_id、item_type(数据格
     var_dump($users->toArray()); // array
     var_dump($users->toJson());  // string
     return $users;               // json
+
+可以通过$appends属性在模型中添加属性
