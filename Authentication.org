@@ -1,0 +1,87 @@
+* Authentication用户认证
+参考
+[[http://laravelacademy.org/post/163.html][用户认证]]
+[[http://laravelacademy.org/post/1258.html][实例教程 —— 使用Laravel内置组件快速实现注册登录]]
+
+** 实现
+注：Laravel 5.2后可以用php artisan make:auth来构建，很便捷。
+
+** 跳转问题记录
+$redirectPath
+作用是登录成功后跳转路由，在AuthController中设置$redirectPath后，经过测试，
+并没有实际的效果。
+
+登录跳转相关知识点
+未登录用户访问未授权页面在auth中间件Authenticate中设置。
+
+** 手动认证用户
+因为Laravel自带的登录后跳转不太灵光，在AuthController手动实现：
+#+BEGIN_SRC php
+    /**
+     * 自定义处理登录认证逻辑
+     *
+     * @return Response
+     */
+    public function postLogin(Request $request)
+    {
+        $email = $request->input('email');
+        $password = $request->input('password');
+        $remember = $request->input('remember');
+
+        if (\Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
+            // 重定向到登录之前用户想要访问的URL，在目标URL无效的情况下备用URI将会传递给该方法
+            return redirect()->intended('/user/profile');
+        }
+
+        return redirect()->route('login');
+    }
+#+END_SRC
+注意：
+使用了Auth门面；
+登录页面路由使用了重命名as：
+#+BEGIN_SRC php
+Route::get('auth/login', ['as' => 'login', 'uses' => 'Auth\AuthController@getLogin']);
+#+END_SRC
+
+** 记住用户
+上例代码中前端传过来的$remember为On/false，待研究。
+
+
+** 重置密码
+参考
+[[http://laravelacademy.org/post/1290.html][实例教程 —— 使用Laravel内置组件快速实现密码重置]]
+
+调试记录
+*** 点击发送重置邮件后无反应
+排查是否已注册过该邮箱
+
+*** 报错无法连接主机mailtrap.io，如下：
+#+BEGIN_SRC 
+Swift_TransportException in StreamBuffer.php line 268: Connection could not be established with host mailtrap.io
+#+END_SRC
+检查.env、config/email.php都已修改相关host值，google后，发现是配置缓存问题：
+https://stackoverflow.com/questions/42829812/swift-transportexception-in-streambuffer-php-line-268
+解决
+#+BEGIN_SRC 
+php artisan config:clear
+#+END_SRC
+注意还需要重启web服务器
+
+*** 报错Expected response code 250 but got code "554"
+具体报错:
+#+BEGIN_SRC 
+Swift_TransportException in AbstractSmtpTransport.php line 383:
+Expected response code 250 but got code "554", with message "554 DT:SPM 126 smtp5,jtKowAAnI4CgTxpbogAOAA--.26S2 1528450981,please see http://mail.163.com/help/help_spam_16.htm?ip=112.97.59.183&hostid=smtp5&time=1528450981
+#+END_SRC
+进入提示连接排查，504指邮件是垃圾邮件或不合法，是网易的服务器限制了
+
+解决方法：
+使用收费邮箱或自建邮箱服务器
+
+** 社会化登录认证
+参考：
+- [[http://laravelacademy.org/post/1305.html][实例教程 —— 使用Socialite实现GitHub登录认证]]
+#+BEGIN_SRC 
+composer require laravel/socialite
+#+END_SRC
+发现最新版本的组件需要Laravel 5.1的支持，待以后测试

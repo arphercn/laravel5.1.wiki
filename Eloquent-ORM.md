@@ -1,6 +1,5 @@
-## Laravel 5.1 实践
-
 ### Eloquent ORM
+
 实践了以下功能  
 HTTP 路由、HTTP 控制器、迁移、填充数据、关联关系  
 
@@ -53,4 +52,4 @@ Comment的数据都保存在comments表中，含有item_id、item_type(数据格
     var_dump($users->toJson());  // string
     return $users;               // json
 
-可以通过$appends属性在模型中添加属性
+可以通过$appends在模型中添加属性，通过$hidden，$visible控制是否显示属性
