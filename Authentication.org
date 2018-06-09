@@ -81,7 +81,8 @@ Expected response code 250 but got code "554", with message "554 DT:SPM 126 smtp
 ** 社会化登录认证
 参考：
 - [[http://laravelacademy.org/post/1305.html][实例教程 —— 使用Socialite实现GitHub登录认证]]
+- [[http://laravelacademy.org/post/1321.html][社交媒体登录认证提供者大全 —— Socialite Providers，支持微博、微信、QQ等]]
 #+BEGIN_SRC 
 composer require laravel/socialite
 #+END_SRC
-发现最新版本的组件需要Laravel 5.1的支持，待以后测试
+发现最新版本的组件需php ^7.1.3的支持，待以后测试
